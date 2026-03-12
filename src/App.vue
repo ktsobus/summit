@@ -1,59 +1,64 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ScrollSmoother } from 'gsap/ScrollSmoother'
+import NavBar from './components/NavBar.vue'
+import ScrollIndicator from './components/ScrollIndicator.vue'
+import HeroSection from './components/HeroSection.vue'
+import AboutSection from './components/AboutSection.vue'
+import GallerySection from './components/GallerySection.vue'
+import ContactSection from './components/ContactSection.vue'
+import ScrollTrail from './components/ScrollTrail.vue'
+import PathFollower from './components/PathFollower.vue'
 
-gsap.registerPlugin(ScrollTrigger)
+const loadingOverlay = ref<HTMLElement | null>(null)
 
 onMounted(() => {
-  gsap.from('.hero-title', {
-    opacity: 0,
-    y: 40,
-    duration: 1.2,
-    ease: 'power3.out',
-  })
+  const tl = gsap.timeline()
+  tl.to('.loading-bar', { width: '6rem', duration: 0.8, ease: 'power2.inOut' })
+    .to('.loading-logo', { y: -10, opacity: 0, duration: 0.4, ease: 'power2.in' }, '+=0.2')
+    .to('.loading-bar', { opacity: 0, duration: 0.3 }, '-=0.3')
+    .to(loadingOverlay.value, { yPercent: -100, duration: 0.8, ease: 'power3.inOut' })
+    .call(() => {
+      // Only enable ScrollSmoother on desktop
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 768px)', () => {
+        ScrollSmoother.create({
+          wrapper: '#smooth-wrapper',
+          content: '#smooth-content',
+          smooth: 2,
+          effects: true,
+          normalizeScroll: true,
+        })
+      })
+    })
 })
 </script>
 
 <template>
-  <main class="min-h-screen">
-    <!-- Hero -->
-    <section
-      id="hero"
-      class="relative flex items-center justify-center h-screen bg-gradient-to-b from-[#0a0e1a] via-[#1a2744] to-[#0f172a]"
-    >
-      <div class="text-center">
-        <h1 class="hero-title text-7xl font-bold tracking-tight text-white">
-          Feel the Mountain
-        </h1>
-        <p class="mt-4 text-lg text-slate-400">
-          Carve through powder. Chase the horizon.
-        </p>
+  <div>
+    <!-- Loading overlay -->
+    <div ref="loadingOverlay" class="loading-overlay">
+      <div class="flex flex-col items-center gap-4">
+        <div class="loading-logo text-3xl font-bold tracking-widest text-white uppercase">
+          Summit<span class="text-amber-400">.</span>
+        </div>
+        <div class="loading-bar w-16 h-0.5 bg-amber-500"></div>
       </div>
-    </section>
+    </div>
 
-    <!-- About -->
-    <section
-      id="about"
-      class="flex items-center justify-center h-screen bg-[#0f172a]"
-    >
-      <h2 class="text-4xl font-semibold text-slate-300">About</h2>
-    </section>
+    <NavBar />
+    <ScrollIndicator />
 
-    <!-- Gallery -->
-    <section
-      id="gallery"
-      class="flex items-center justify-center h-screen bg-[#1a2744]"
-    >
-      <h2 class="text-4xl font-semibold text-slate-300">Gallery</h2>
-    </section>
-
-    <!-- Contact -->
-    <section
-      id="contact"
-      class="flex items-center justify-center h-screen bg-[#0a0e1a]"
-    >
-      <h2 class="text-4xl font-semibold text-slate-300">Contact</h2>
-    </section>
-  </main>
+    <div id="smooth-wrapper">
+      <div id="smooth-content">
+        <ScrollTrail />
+        <PathFollower />
+        <HeroSection />
+        <AboutSection />
+        <GallerySection />
+        <ContactSection />
+      </div>
+    </div>
+  </div>
 </template>

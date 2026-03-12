@@ -1,12 +1,51 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --navy: #0a0e1a;
+  --dark-blue: #0f172a;
+  --mid-blue: #1a2744;
+  --steel: #2a3a5c;
+  --amber: #f59e0b;
+  --amber-dark: #d97706;
+  --snow-white: #f0f4ff;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--navy);
 }
 
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #0a0e1a;
+  background-color: var(--navy);
   color: #e2e8f0;
+  overflow-x: hidden;
+}
+
+.glass {
+  background: rgba(26, 39, 68, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#smooth-wrapper {
+  overflow: hidden;
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+}
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
